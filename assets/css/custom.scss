@@ -9,7 +9,7 @@
 */
 @font-face {
   font-family: 'MyCustomFont';
-  src: url('{{ "/assets/fonts/rucosyo_v6.woff2" | relative_url }}') format('woff2');
+  src: url('{{ "/assets/fonts/rucosyo_v7.woff2" | relative_url }}') format('woff2');
   font-weight: normal;
   font-style: normal;
   /* 読み込み中は代替フォントで先に表示し、届いたら差し替える（本文が見えない時間をなくす） */
@@ -31,6 +31,15 @@ body {
   }
 }
 
+/* パソコンの画面（横幅 1024px 以上。テーマが「広い画面」とする幅）では、もう一回り大きく。
+   この手書きフォントは字面が小さめ（漢字の高さが 1 文字の 8 割ほど。ヒラギノは 9 割）なので、
+   同じ 20px でも普通のフォントより小さく見える。スマホ・タブレットは 20px のまま */
+@media (min-width: 1024px) {
+  body {
+    font-size: 22px;
+  }
+}
+
 /* 見出し（自作フォント用にわずかに強調） */
 h1 { font-size: 2.2em; }
 h2 { font-size: 1.8em; }
@@ -40,6 +49,20 @@ h3 { font-size: 1.45em; }
   h1 { font-size: 1.9em; }
   h2 { font-size: 1.6em; }
   h3 { font-size: 1.35em; }
+}
+
+/* パソコンの画面では本文を 22px にしたので、タイトルは 2em（= 44px、本文が 20px だったときと同じ大きさ）に戻す。
+   大きくすると、長いタイトルが 1 字だけ次の行に落ちる */
+@media (min-width: 1024px) {
+  h1 { font-size: 2em; }
+}
+
+/* タイトルが折り返すときは、行の長さをそろえる（最後の行に 1〜2 字だけ残らないように）。
+   auto-phrase は Chrome で、文節の切れ目（「知って」の途中などでなく）で折り返す。
+   対応していないブラウザでは、どちらも無視されてふつうに折り返す */
+h1 {
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 /* =========================

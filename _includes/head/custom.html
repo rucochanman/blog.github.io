@@ -1,14 +1,20 @@
 <!-- start custom head snippets -->
 
 <!-- 自作フォントを早めに取りに行く（custom.css の @font-face と同じファイルを指すこと） -->
-<link rel="preload" href="{{ '/assets/fonts/rucosyo_v6.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/rucosyo_v7.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="{{ '/assets/css/custom.css' | relative_url }}">
 
+{% if page.noindex %}
+<!-- 公開前の確認用ページなど：検索エンジンに載せない（front matter に noindex: true） -->
+<meta name="robots" content="noindex, nofollow">
+{% endif %}
+
 {% if page.seq %}
 <!-- シーケンス表示（記事の front matter に seq: true と書いた記事だけ読み込む） -->
-<link rel="stylesheet" href="{{ '/assets/css/seq.css' | relative_url }}">
-<script src="{{ '/assets/js/seq.js' | relative_url }}" defer></script>
+<!-- ?v= はビルドごとに変わる番号。直したあと読者のブラウザに古い版が残らないようにする -->
+<link rel="stylesheet" href="{{ '/assets/css/seq.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script src="{{ '/assets/js/seq.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 {% endif %}
 
 <!-- insert favicons. use https://realfavicongenerator.net/ -->

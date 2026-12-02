@@ -28,24 +28,28 @@
 .seq--multi .seq__track {
   flex-wrap: nowrap;
 }
+/* 横スクロールの枠ははみ出した絵を切り落とすので、コマ画像がはみ出すぶんの余白を取る
+   （左右は、いちばん狭いマス 1.5em の場合のはみ出し） */
+.seq--multi.seq--has-sprites .seq__tracks {
+  padding-top: calc(1.9em * (var(--seq-sprite-scale, 1.6) - 1) / 2);
+  padding-bottom: calc(1.9em * (var(--seq-sprite-scale, 1.6) - 1) / 2);
+  padding-left: max(0em, calc(1.9em * var(--seq-sprite-scale, 1.6) / 2 - 0.75em));
+  padding-right: max(0em, calc(1.9em * var(--seq-sprite-scale, 1.6) / 2 - 0.75em));
+}
 
-/* 1 マス。幅はすべて同じ（幅 = 時間の長さ） */
+/* 1 マス。幅 = 時間の長さ。ふつうは全マス同じ幅で、
+   速さの違う行（ポリリズム）は --seq-ratio 倍、のばしたマス（~）は --seq-hold 倍になる。
+   縦に揃う位置が「同時」を表す */
 .seq__step {
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: calc(var(--seq-cell, 1) * 1em + 0.5em);
+  width: calc((var(--seq-cell, 1) * 1em + 0.5em) * var(--seq-ratio, 1) * var(--seq-hold, 1));
   height: 1.9em;
   line-height: 1.9em;
   text-align: center;
   white-space: nowrap;
-  border-left: 1px solid color-mix(in srgb, currentColor 10%, transparent);
   opacity: 0.3;                     /* 再生前：楽譜は最初からそこにある */
   transition: opacity 0.3s, background-color 0.3s;
-}
-
-/* 拍の頭（data-beats ごと）は区切り線を濃く */
-.seq__step.is-beat {
-  border-left-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 /* 休符：小さな横棒で「ここにも時間がある」ことを見せる */
@@ -61,6 +65,26 @@
   border-top: 2px solid currentColor;
   opacity: 0.35;
 }
+/* data-rests="hide"：その行の休符は横棒を出さない（ラベルの行など） */
+.seq__track--no-rests .seq__step.is-rest::before {
+  content: none;
+}
+
+/* のばしたマス：文字は頭（鳴りはじめ）に置き、残りの長さを下の細い線で示す */
+.seq__step.is-hold {
+  position: relative;
+  padding-left: calc((var(--seq-cell, 1) * 1em + 0.5em) * var(--seq-ratio, 1) / 2 - 0.5em);
+  text-align: left;
+}
+.seq__step.is-hold::after {
+  content: "";
+  position: absolute;
+  left: calc((var(--seq-cell, 1) * 1em + 0.5em) * var(--seq-ratio, 1));
+  right: 0.3em;
+  bottom: 0.3em;
+  border-top: 2px solid currentColor;
+  opacity: 0.3;
+}
 
 /* 今鳴っているマス */
 .seq__step.is-now {
@@ -72,6 +96,50 @@
 /* trail：過ぎたマスは濃く残る（gate では残らない） */
 .seq--trail .seq__step.is-past {
   opacity: 0.85;
+}
+
+/* data-idle="hide"：鳴っていないマスは見せない。鳴ったマス（trail）はくっきり残す */
+.seq--hide .seq__step {
+  opacity: 0;
+}
+.seq--hide .seq__step.is-now,
+.seq--hide .seq__step.is-playing,
+.seq--hide.seq--trail .seq__step.is-past {
+  opacity: 1;
+}
+/* data-fade：残った文字を消すときは、ゆっくり */
+.seq--clearing .seq__step {
+  transition: opacity 1.2s;
+}
+
+/* 手描きのコマ送り：コマ画像の層はマスの中央に重ね、マスからはみ出してよい */
+.seq__step.has-sprite {
+  position: relative;
+  z-index: 1;
+}
+.seq__sprite {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1.9em * var(--seq-sprite-scale, 1.6));
+  height: calc(1.9em * var(--seq-sprite-scale, 1.6));
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transition: none;   /* ブログのデザインは span に「0.2 秒かけて変化」を掛けるので、コマが滑らないよう切る */
+}
+/* 画像が読めたら文字を隠して画像を出す（読めなければ文字のまま） */
+.seq__step.sprite-ready .seq__sprite {
+  display: block;
+}
+.seq__step.sprite-ready .seq__char {
+  visibility: hidden;
+}
+/* コマ送りの最中はステップが過ぎても濃いまま */
+.seq__step.is-playing {
+  opacity: 1;
+  transition: none;
 }
 
 /* 操作部 */
@@ -121,6 +189,20 @@
 .seq__tempo output {
   min-width: 2em;
   font-variant-numeric: tabular-nums;
+}
+
+/* 操作部なし（data-controls="false"）：マス目を押して再生・停止する。
+   ボタンは隠しておき、キーボードで選ばれたときだけ見せる */
+.seq--bare .seq__tracks {
+  cursor: pointer;
+}
+.seq__controls--hidden:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 /* 画面には出さず読み上げにだけ渡す本文 */
